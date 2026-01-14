@@ -11,23 +11,31 @@
 ## Platform Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                         mqtt5-protocol                                  │
-│                    (no_std + alloc compatible)                          │
-│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐    │
-│  │   Packets    │ │  Properties  │ │   Session    │ │  Validation  │    │
-│  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘    │
-└─────────────────────────────────────────────────────────────────────────┘
-          │                    │                    │
-          ▼                    ▼                    ▼
-┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐
-│      mqtt5       │  │    mqtt5-wasm    │  │   mqttv5-cli     │
-│  (std + Tokio)   │  │ (WASM + browser) │  │  (CLI binary)    │
-│                  │  │                  │  │                  │
-│ - Native broker  │  │ - Browser client │  │ - pub/sub cmds   │
-│ - TCP/TLS/QUIC   │  │ - In-tab broker  │  │ - broker cmd     │
-│ - Full features  │  │ - MessagePort    │  │ - acl/passwd     │
-└──────────────────┘  └──────────────────┘  └──────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           mqtt5-protocol                                    │
+│                      (no_std + alloc compatible)                            │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌────────────┐             │
+│  │  Packets   │  │ Properties │  │  Session   │  │ Validation │             │
+│  │  Encoding  │  │  Decoding  │  │   State    │  │   Topics   │             │
+│  └────────────┘  └────────────┘  └────────────┘  └────────────┘             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+           ┌────────────────────────┼────────────────────────┐
+           │                        │                        │
+           ▼                        ▼                        ▼
+┌─────────────────────┐  ┌─────────────────────┐  ┌─────────────────────┐
+│        mqtt5        │  │     mqtt5-wasm      │  │     mqttv5-cli      │
+│    (std + Tokio)    │  │  (WASM + browser)   │  │    (CLI binary)     │
+├─────────────────────┤  ├─────────────────────┤  ├─────────────────────┤
+│ ┌─────┐   ┌───────┐ │  │ ┌─────┐   ┌───────┐ │  │                     │
+│ │Client│   │Broker │ │  │ │Client│   │Broker │ │  │  Uses mqtt5 crate  │
+│ └─────┘   └───────┘ │  │ └─────┘   └───────┘ │  │                     │
+├─────────────────────┤  ├─────────────────────┤  ├─────────────────────┤
+│ TCP, TLS, WebSocket │  │ WebSocket only      │  │ - mqttv5 broker     │
+│ QUIC, Unix socket   │  │ MessagePort (in-tab)│  │ - mqttv5 pub/sub    │
+│ Auto-reconnect      │  │ BroadcastChannel    │  │ - mqttv5 bench      │
+│ Bridging, Auth, ACL │  │ Cross-tab messaging │  │ - mqttv5 acl/passwd │
+└─────────────────────┘  └─────────────────────┘  └─────────────────────┘
 ```
 
 ---
@@ -49,7 +57,8 @@
 
 1. [Installation](Installation) - Get the CLI or library
 2. [Broker Guide](Broker-Guide) - Configure and run
-3. [Authentication & ACL](Authentication-and-ACL) - Secure your broker
+3. [Authentication & ACL](Authentication-and-ACL) - Passwords, JWT, SCRAM, RBAC
+4. [Broker Bridging](Broker-Bridging) - Connect multiple brokers
 
 ### I want to connect to an MQTT broker
 
@@ -80,7 +89,7 @@
 - **Multi-transport**: TCP, TLS, WebSocket, QUIC in a single binary
 - **Authentication**: Password (argon2), JWT, SCRAM-SHA-256, mTLS
 - **Authorization**: ACL with wildcard topic matching, RBAC
-- **Bridging**: Broker-to-broker connections with AWS IoT support
+- **Bridging**: Connect brokers together with topic mapping and failover
 - **Monitoring**: $SYS topics, OpenTelemetry integration
 
 ### Client
@@ -95,37 +104,6 @@
 - **Full MQTT v5.0**: All packet types, properties, reason codes
 - **MQTT v3.1.1**: Cross-version interoperability
 - **Embedded ready**: `no_std` with configurable time provider
-
----
-
-## Message Flow
-
-```
-┌──────────┐         ┌──────────┐         ┌──────────┐
-│ Publisher│         │  Broker  │         │Subscriber│
-└────┬─────┘         └────┬─────┘         └────┬─────┘
-     │                    │                    │
-     │ CONNECT            │                    │
-     │───────────────────>│                    │
-     │ CONNACK            │                    │
-     │<───────────────────│                    │
-     │                    │                    │
-     │                    │            CONNECT │
-     │                    │<───────────────────│
-     │                    │            CONNACK │
-     │                    │───────────────────>│
-     │                    │                    │
-     │                    │          SUBSCRIBE │
-     │                    │<───────────────────│
-     │                    │             SUBACK │
-     │                    │───────────────────>│
-     │                    │                    │
-     │ PUBLISH            │                    │
-     │───────────────────>│                    │
-     │                    │            PUBLISH │
-     │                    │───────────────────>│
-     │                    │                    │
-```
 
 ---
 
