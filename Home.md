@@ -27,9 +27,9 @@
 │        mqtt5        │  │     mqtt5-wasm      │  │     mqttv5-cli      │
 │    (std + Tokio)    │  │  (WASM + browser)   │  │    (CLI binary)     │
 ├─────────────────────┤  ├─────────────────────┤  ├─────────────────────┤
-│ ┌─────┐   ┌───────┐ │  │ ┌─────┐   ┌───────┐ │  │                     │
-│ │Client│   │Broker │ │  │ │Client│   │Broker │ │  │  Uses mqtt5 crate  │
-│ └─────┘   └───────┘ │  │ └─────┘   └───────┘ │  │                     │
+│ ┌──────┐  ┌───────┐ │  │ ┌──────┐  ┌───────┐ │  │                     │
+│ |Client│  │Broker │ │  │ |Client│  │Broker │ │  │  Uses mqtt5 crate   │
+│ └──────┘  └───────┘ │  │ └──────┘  └───────┘ │  │                     │
 ├─────────────────────┤  ├─────────────────────┤  ├─────────────────────┤
 │ TCP, TLS, WebSocket │  │ WebSocket only      │  │ - mqttv5 broker     │
 │ QUIC, Unix socket   │  │ MessagePort (in-tab)│  │ - mqttv5 pub/sub    │
