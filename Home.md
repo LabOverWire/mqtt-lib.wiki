@@ -32,7 +32,7 @@
 │ └──────┘  └───────┘ │  │ └──────┘  └───────┘ │  │                     │
 ├─────────────────────┤  ├─────────────────────┤  ├─────────────────────┤
 │ TCP, TLS, WebSocket │  │ WebSocket only      │  │ - mqttv5 broker     │
-│ QUIC, Unix socket   │  │ MessagePort (in-tab)│  │ - mqttv5 pub/sub    │
+│ QUIC                │  │ MessagePort (in-tab)│  │ - mqttv5 pub/sub    │
 │ Auto-reconnect      │  │ BroadcastChannel    │  │ - mqttv5 bench      │
 │ Bridging, Auth, ACL │  │ Cross-tab messaging │  │ - mqttv5 acl/passwd │
 └─────────────────────┘  └─────────────────────┘  └─────────────────────┘
@@ -44,8 +44,8 @@
 
 | Crate              | Purpose                                                | Install                    |
 | ------------------ | ------------------------------------------------------ | -------------------------- |
-| **mqtt5**          | Native client + broker for Linux, macOS, Windows       | `mqtt5 = "0.18"`           |
-| **mqtt5-protocol** | Protocol core (packets, encoding). `no_std` compatible | `mqtt5-protocol = "0.9"`   |
+| **mqtt5**          | Native client + broker for Linux, macOS, Windows       | `mqtt5 = "0.34"`           |
+| **mqtt5-protocol** | Protocol core (packets, encoding). `no_std` compatible | `mqtt5-protocol = "0.14"`  |
 | **mqtt5-wasm**     | Browser client + in-tab broker                         | `npm install mqtt5-wasm`   |
 | **mqttv5-cli**     | Command-line tool                                      | `cargo install mqttv5-cli` |
 
@@ -87,9 +87,9 @@
 ### Broker
 
 - **Multi-transport**: TCP, TLS, WebSocket, QUIC in a single binary
-- **Authentication**: Password (argon2), JWT, SCRAM-SHA-256, mTLS
+- **Authentication**: Password (argon2id), JWT, Federated JWT, SCRAM-SHA-256, mTLS
 - **Authorization**: ACL with wildcard topic matching, RBAC
-- **Bridging**: Connect brokers together with topic mapping and failover
+- **Bridging**: Connect brokers together with topic mapping and loop prevention
 - **Monitoring**: $SYS topics, OpenTelemetry integration
 
 ### Client
@@ -109,4 +109,4 @@
 
 ## License
 
-Licensed under either of [Apache License 2.0](https://github.com/LabOverWire/mqtt-lib/blob/main/LICENSE-APACHE) or [MIT](https://github.com/LabOverWire/mqtt-lib/blob/main/LICENSE-MIT) at your option.
+Licensed under either of [Apache License 2.0](https://github.com/LabOverWire/mqtt-lib/blob/main/LICENSE-APACHE-2.0) or [MIT](https://github.com/LabOverWire/mqtt-lib/blob/main/LICENSE-MIT) at your option.
